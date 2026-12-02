@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Referencyjny skrypt dla VPS: /usr/local/sbin/deploy-docs. Uruchamiany RĘCZNIE:
+# Referencyjny skrypt dla VPS: /usr/local/sbin/deploy-docs. Wywołuje go workflow release
+# (SSH + `sudo -n`), można też uruchomić ręcznie:
 #   sudo deploy-docs vX.Y.Z
-# Rollback to ten sam skrypt z poprzednią wersją (skrypt wypisuje, jaka była poprzednia).
-#
-# To nasze założenie: repo athletic-hub nie pokazuje kroku, który kładzie pliki z obrazu
-# do katalogu serwowanego przez Caddy. Jeśli na VPS jest już taki skrypt dla huba,
-# użyj jego wzorca zamiast tego pliku.
+# Po przełączeniu sprawdza publiczny adres; przy błędzie wraca do poprzedniej wersji.
+# Rollback ręczny to ten sam skrypt z poprzednią wersją (skrypt wypisuje, jaka była poprzednia).
+# Działa tak samo jak deploy-athletic-hub (repo athletic-hub, infra/).
 #
 # Obraz (jak w athletic-hub) zawiera tylko pliki statyczne w /site. Skrypt wyciąga je do
 # /opt/athletic-docs/releases/<wersja>/ i atomowo przełącza symlink /opt/athletic-docs/current,
@@ -24,6 +23,7 @@ fi
 # i uruchom jako root: IMAGE=docs:local deploy-docs vX.Y.Z
 IMAGE="${IMAGE:-ghcr.io/athletic-intelligence-agh/docs:$VERSION}"
 ROOT="${DOCS_ROOT:-/opt/athletic-docs}"
+HEALTH_URL="${HEALTH_URL:-https://docs.aisports.pl/}"
 LOCK_FILE="${DOCS_LOCK_FILE:-/run/lock/docs-deploy.lock}"
 KEEP=5
 
@@ -84,6 +84,25 @@ rm -rf "${TARGET:?}.old"
 # Atomowa zamiana: względny symlink (w Caddy to /srv/docs/releases/..., nie ścieżka hosta) + mv -T
 ln -sfn "releases/$VERSION" "$ROOT/.current.new"
 mv -T "$ROOT/.current.new" "$CURRENT"
+
+# Sprawdź publiczny adres; przy błędzie wróć do poprzedniego wydania
+if ! curl --fail --silent --show-error \
+  --retry 10 \
+  --retry-delay 3 \
+  --retry-all-errors \
+  --connect-timeout 5 \
+  --max-time 15 \
+  "$HEALTH_URL" \
+  --output /dev/null; then
+  if [[ -n "$PREVIOUS" && -d "$RELEASES/$PREVIOUS" ]]; then
+    echo "Health check failed, rolling back to $PREVIOUS"
+    ln -sfn "releases/$PREVIOUS" "$ROOT/.current.new"
+    mv -T "$ROOT/.current.new" "$CURRENT"
+  else
+    echo "Health check failed and there is no previous release to roll back to"
+  fi
+  exit 1
+fi
 
 # Sprzątanie: zostaw $KEEP najnowszych wydań (bieżące i poprzednie zawsze zostają)
 mapfile -t OLD < <(
