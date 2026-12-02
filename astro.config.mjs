@@ -12,6 +12,8 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Athletic Intelligence Docs',
+      // Ikona karty: znak biegacza z logo AGH Athletic Intelligence (ten sam co w hubie).
+      favicon: '/favicon.png',
       // TODO: logo dostarczy zespół. Podmień plik src/assets/logo.svg (placeholder „AI”).
       logo: { src: './src/assets/logo.svg', alt: 'Athletic Intelligence' },
       defaultLocale: 'root',
