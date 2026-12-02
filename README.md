@@ -26,14 +26,14 @@ Przed otwarciem PR uruchom `npm run lint`, `npm run check` i `npm run build`.
 
 ## Workflow
 
-| Scenariusz                | Polecenie                                                                              |
-| ------------------------- | -------------------------------------------------------------------------------------- |
-| Lokalnie bez Dockera      | `make install && make dev` (http://localhost:4321)                                     |
-| Lokalnie w Dockerze (HMR) | `make docker-dev`, `make docker-down`                                                  |
-| Lint, typy, build         | `make lint`, `make check`, `make build`                                                |
-| Obraz release lokalnie    | `make docker-build` (`docs:local`)                                                     |
-| Release                   | tag `vX.Y.Z` (obraz w GHCR + GitHub Release), `-rc.N` to dry-run                       |
-| VPS                       | `sudo deploy-docs vX.Y.Z`, pierwsze uruchomienie: [deploy/README.md](deploy/README.md) |
+| Scenariusz                | Polecenie                                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| Lokalnie bez Dockera      | `make install && make dev` (http://localhost:4321)                                              |
+| Lokalnie w Dockerze (HMR) | `make docker-dev`, `make docker-down`                                                           |
+| Lint, typy, build         | `make lint`, `make check`, `make build`                                                         |
+| Obraz release lokalnie    | `make docker-build` (`docs:local`)                                                              |
+| Release                   | tag `vX.Y.Z` (obraz w GHCR + GitHub Release), `-rc.N` to dry-run                                |
+| VPS                       | automatycznie po tagu (job Deploy); pierwsze uruchomienie: [deploy/README.md](deploy/README.md) |
 
 ## Struktura katalogów
 

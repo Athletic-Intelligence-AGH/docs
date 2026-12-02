@@ -1,24 +1,22 @@
 # Wdrożenie docs.aisports.pl
 
-Model jest taki sam jak w `athletic-hub`: tag `vX.Y.Z` buduje obraz z plikami statycznymi (`/site`) i wypycha go do GHCR (`ghcr.io/athletic-intelligence-agh/docs`). Stronę serwuje centralny Caddy z `athletic-infra` z katalogu na VPS. Workflow nie loguje się na VPS i nie używa sekretów poza `GITHUB_TOKEN`.
+Model jest taki sam jak w `athletic-hub`: tag `vX.Y.Z` buduje obraz z plikami statycznymi (`/site`), wypycha go do GHCR (`ghcr.io/athletic-intelligence-agh/docs`) i **wdraża na VPS przez SSH** (`sudo deploy-docs vX.Y.Z`). Stronę serwuje centralny Caddy z `athletic-infra` z katalogu `/opt/athletic-docs/current`. Po wdrożeniu job sprawdza `https://docs.aisports.pl/`, a skrypt na VPS przy błędzie wraca do poprzedniej wersji.
 
-> **Założenie.** Repo `athletic-hub` nie pokazuje kroku, który kładzie pliki z obrazu do katalogu serwowanego przez Caddy (`/opt/athletic-hub/current`); to najpewniej ręczny krok na VPS. `deploy/deploy-docs` to nasza wersja tego kroku. Jeśli na VPS jest już skrypt dla huba, użyj jego wzorca zamiast tego pliku.
-
-> **Workflow `release.yml` startuje wyłącznie na tag** `vX.Y.Z` lub `vX.Y.Z-rc.N`. Merge do `main` ani PR niczego nie publikuje ani nie wdraża.
+> **Workflow `release.yml` startuje na tag** `vX.Y.Z` lub `vX.Y.Z-rc.N` albo ręcznie (_Actions → Release → Run workflow_, pole `tag` z istniejącym tagiem). Merge do `main` ani PR niczego nie publikuje ani nie wdraża. Tagi `-rc` to dry-run: bez obrazu i bez deployu.
 
 ## Workflow
 
-| Scenariusz                    | Polecenie                                                                                                  |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Lokalnie bez Dockera          | `make install && make dev` (`npm ci && npm run dev`), http://localhost:4321                                |
-| Lokalnie w Dockerze (HMR)     | `make docker-dev`, http://localhost:4321; `make docker-down` zatrzymuje                                    |
-| Lint / typy / build           | `make lint`, `make check`, `make build`                                                                    |
-| Build obrazu lokalnie         | `make docker-build` (obraz `docs:local`, pliki w `/site`)                                                  |
-| Release przez tag             | `git tag vX.Y.Z && git push origin vX.Y.Z`: obraz w GHCR + GitHub Release z notatkami                      |
-| Dry-run                       | tag `vX.Y.Z-rc.N`: lint, check, build i budowa obrazu bez pushu, pre-release w GitHubie                    |
-| Wdrożenie na VPS (po release) | `sudo deploy-docs vX.Y.Z`                                                                                  |
-| Wdrożenie na VPS (bez tagu)   | `docker build -t docs:local .` na VPS, potem jako root `IMAGE=docs:local deploy-docs vX.Y.Z` (patrz niżej) |
-| Rollback                      | `sudo deploy-docs <poprzednia wersja>` (skrypt wypisuje ją po wdrożeniu) albo przełączenie symlinka        |
+| Scenariusz                  | Polecenie                                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Lokalnie bez Dockera        | `make install && make dev` (`npm ci && npm run dev`), http://localhost:4321                                |
+| Lokalnie w Dockerze (HMR)   | `make docker-dev`, http://localhost:4321; `make docker-down` zatrzymuje                                    |
+| Lint / typy / build         | `make lint`, `make check`, `make build`                                                                    |
+| Build obrazu lokalnie       | `make docker-build` (obraz `docs:local`, pliki w `/site`)                                                  |
+| Release przez tag           | `git tag vX.Y.Z && git push origin vX.Y.Z`: obraz w GHCR + GitHub Release z notatkami                      |
+| Dry-run                     | tag `vX.Y.Z-rc.N`: lint, check, build i budowa obrazu bez pushu, pre-release w GitHubie                    |
+| Wdrożenie na VPS            | automatycznie w job `Deploy` po release; ręcznie `sudo deploy-docs vX.Y.Z`                                 |
+| Wdrożenie na VPS (bez tagu) | `docker build -t docs:local .` na VPS, potem jako root `IMAGE=docs:local deploy-docs vX.Y.Z` (patrz niżej) |
+| Rollback                    | `sudo deploy-docs <poprzednia wersja>` (skrypt wypisuje ją po wdrożeniu) albo przełączenie symlinka        |
 
 | Plik                | Gdzie trafia                                                         |
 | ------------------- | -------------------------------------------------------------------- |
@@ -52,7 +50,15 @@ Pakiet `docs` powstanie jako prywatny przy pierwszym release. VPS musi móc go p
 sudo install -m 755 -o root -g root deploy/deploy-docs /usr/local/sbin/deploy-docs
 ```
 
-Skrypt waliduje wersję (tylko stabilne `vX.Y.Z`), blokuje równoległe uruchomienia (`flock`), pobiera obraz, wyciąga z niego `/site` (`docker create` + `docker cp`) do `releases/<wersja>`, sprawdza obecność `index.html` i `404.html`, atomowo przełącza symlink `current` (`ln -sfn` + `mv -T`) i zostawia 5 ostatnich wydań. Na końcu wypisuje poprzednią wersję.
+Skrypt waliduje wersję (tylko stabilne `vX.Y.Z`), blokuje równoległe uruchomienia (`flock`), pobiera obraz, wyciąga z niego `/site` (`docker create` + `docker cp`) do `releases/<wersja>`, sprawdza obecność `index.html` i `404.html`, atomowo przełącza symlink `current` (`ln -sfn` + `mv -T`), sprawdza `https://docs.aisports.pl/` (przy błędzie wraca do poprzedniej wersji) i zostawia 5 ostatnich wydań. Na końcu wypisuje poprzednią wersję.
+
+Workflow wywołuje go przez `sudo -n`, więc użytkownik z `VPS_USER` potrzebuje wpisu w sudoers (`sudo visudo -f /etc/sudoers.d/docs-deploy`; zamień `axiaadmin` na swojego użytkownika):
+
+```text
+axiaadmin ALL=(root) NOPASSWD: /usr/local/sbin/deploy-docs
+```
+
+Sprawdzenie: `sudo -n -l /usr/local/sbin/deploy-docs`. Plik skopiuj bez znaków CRLF i z shebangiem w pierwszej linii (`#!/usr/bin/env bash`); inaczej `sudo` uruchomi go przez `sh` i `pipefail` się wywali.
 
 ### 5. Caddy i wolumen (repo `athletic-infra`)
 
@@ -122,7 +128,11 @@ Później, po wydaniu prawdziwego taga, `sudo deploy-docs vX.Y.Z` przełączy st
 
 ### 7. GitHub
 
-W repozytorium nic nie trzeba konfigurować pod deploy: workflow używa wyłącznie `GITHUB_TOKEN` (push do GHCR, tworzenie Release). W Settings → Actions → General upewnij się, że workflowy mogą zapisywać pakiety; workflow deklaruje potrzebne uprawnienia sam. Sekrety `VPS_*` i environment `production` nie są potrzebne, dopóki wdrożenie jest ręczne.
+- Environment `production` (Settings → Environments).
+- Sekrety (w repo lub organizacji, te same co w `athletic-hub` i `axia-platform`): `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_HOST_FINGERPRINT` (odcisk hosta w formacie `SHA256:...`, np. `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` na VPS).
+- W Settings → Actions → General workflowy muszą móc zapisywać pakiety; workflow deklaruje potrzebne uprawnienia sam.
+
+Pierwszy deploy przejdzie dopiero po kroku 1–6 (DNS, katalog, GHCR, skrypt i sudoers, Caddy), bo job sprawdza publiczny adres.
 
 ## Rollback
 
