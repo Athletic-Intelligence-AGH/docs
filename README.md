@@ -1,4 +1,4 @@
-# Athletic Intelligence Docs
+# AGH Athletic Intelligence Docs
 
 Dokumentacja zespołów AGH Athletic Intelligence, publikowana pod adresem
 [docs.aisports.pl](https://docs.aisports.pl). Strona jest zbudowana w
@@ -74,8 +74,9 @@ Przed otwarciem PR uruchom `npm run lint`, `npm run check` i `npm run build`.
 
 Logo to plik `src/assets/logo.svg`. Obecnie jest to placeholder („AI”).
 
-> TODO (zespół): dostarczyć docelowe logo i podmienić plik `src/assets/logo.svg`. Konfiguracja w
-> `astro.config.mjs` nie wymaga zmian, o ile nazwa pliku pozostaje taka sama.
+Docelowe logo dostarcza zespół (sprawa otwarta, patrz [DECISIONS.md](DECISIONS.md)). Wystarczy
+podmienić plik `src/assets/logo.svg`; konfiguracja w `astro.config.mjs` nie wymaga zmian, o ile
+nazwa pliku pozostaje taka sama.
 
 ## Edytuj na GitHubie i „ostatnia aktualizacja”
 

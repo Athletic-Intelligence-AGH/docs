@@ -1,7 +1,7 @@
 name: Spike (badanie)
 description: Ograniczone czasowo badanie lub prototyp, który ma odpowiedzieć na pytanie
 title: 'spike: '
-labels: ['spike']
+labels: ['type: spike']
 body:
   - type: textarea
     id: question
@@ -20,8 +20,8 @@ body:
   - type: textarea
     id: acceptance
     attributes:
-      label: Kryteria akceptacji
-      description: Jaki wynik uznajemy za zakończenie (np. notatka z rekomendacją).
+      label: Oczekiwany wynik i kryteria akceptacji
+      description: Jaki wynik uznajemy za zakończenie (decyzja, notatka z rekomendacją).
       placeholder: |
         - [ ] Odpowiedź na pytanie badawcze opisana w issue lub w docs
         - [ ] Rekomendacja i kolejne kroki

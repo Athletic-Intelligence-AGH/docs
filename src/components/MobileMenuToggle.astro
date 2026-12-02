@@ -8,6 +8,7 @@
   popovertarget="starlight__sidebar"
   class="menu-toggle"
   aria-controls="starlight__sidebar"
+  aria-expanded="false"
   aria-label={Astro.locals.t('menuButton.accessibleLabel')}
 >
   <svg
@@ -24,3 +25,21 @@
     <path d="M4 7h16M4 12h16M4 17h16"></path>
   </svg>
 </button>
+
+<script>
+  // aria-expanded zgodne ze stanem popovera + wyłączenie przejść na czas zmiany rozmiaru okna.
+  const pane = document.getElementById('starlight__sidebar');
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  pane?.addEventListener('toggle', (e) => {
+    toggle?.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open'));
+  });
+  let resizeTimer: number | undefined;
+  window.addEventListener('resize', () => {
+    document.documentElement.setAttribute('data-drawer-resizing', '');
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(
+      () => document.documentElement.removeAttribute('data-drawer-resizing'),
+      150,
+    );
+  });
+</script>

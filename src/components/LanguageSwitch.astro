@@ -20,11 +20,11 @@ const items = LOCALES.map((l) => ({
 <div class="lang" role="group" aria-label={t.language}>
   {items.map((l) => (
     <a
-      class:list={['pill', { 'pill-on': l.current }]}
+      class:list={['seg', { 'seg-on': l.current }]}
       href={l.href}
       lang={l.code}
       hreflang={l.code}
-      aria-label={`${l.short}: ${l.label}`}
+      aria-label={l.label}
       aria-current={l.current ? 'true' : undefined}
     >
       {l.short}
@@ -33,8 +33,43 @@ const items = LOCALES.map((l) => ({
 </div>
 
 <style>
+  /* Przełącznik segmentowy: jeden kontrolek o wysokości i obrysie jak .pill (layout.css). */
   .lang {
     display: inline-flex;
-    gap: 4px;
+    padding: 2px;
+    gap: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+  }
+  .seg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+  .seg:hover {
+    color: var(--ink);
+    background: var(--surface-1);
+  }
+  .seg-on,
+  .seg-on:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  @media (max-width: 56.1875em) {
+    .seg {
+      min-width: 44px;
+      min-height: 38px;
+      padding: 0 14px;
+    }
   }
 </style>

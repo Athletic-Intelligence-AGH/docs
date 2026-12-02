@@ -2,7 +2,7 @@
 import LanguageSwitch from './LanguageSwitch.astro';
 import SidebarList from './SidebarList.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { HUB_URL, ui } from './ui-strings';
+import { ui } from './ui-strings';
 import logo from '../assets/logo.svg?raw';
 
 const { sidebar, lang, siteTitleHref } = Astro.locals.starlightRoute;
@@ -91,22 +91,6 @@ const sections = sidebar.reduce<Array<{ label?: string; entries: typeof sidebar;
 
 <div class="drawer-foot">
   <LanguageSwitch />
-  <a class="pill" href={HUB_URL}>
-    {t.hub}
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M7 17 17 7M8 7h9v9"></path>
-    </svg>
-  </a>
   <ThemeToggle />
 </div>
 

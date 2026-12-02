@@ -11,11 +11,11 @@ export default defineConfig({
   },
   integrations: [
     starlight({
-      title: 'Athletic Intelligence Docs',
+      title: 'AGH Athletic Intelligence Docs',
       // Ikona karty: znak biegacza z logo AGH Athletic Intelligence (ten sam co w hubie).
       favicon: '/favicon.png',
-      // TODO: logo dostarczy zespół. Podmień plik src/assets/logo.svg (placeholder „AI”).
-      logo: { src: './src/assets/logo.svg', alt: 'Athletic Intelligence' },
+      head: [{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } }],
+      logo: { src: './src/assets/logo.svg', alt: 'AGH Athletic Intelligence' },
       defaultLocale: 'root',
       locales: {
         root: { label: 'Polski', lang: 'pl' },
@@ -23,13 +23,6 @@ export default defineConfig({
       },
       editLink: { baseUrl: GITHUB_EDIT_BASE },
       lastUpdated: true,
-      social: [
-        {
-          icon: 'github',
-          label: 'GitHub',
-          href: 'https://github.com/Athletic-Intelligence-AGH/docs',
-        },
-      ],
       sidebar: [
         { label: 'Start', items: ['start/wprowadzenie', 'start/zadanie-od-a-do-z'] },
         {
@@ -46,16 +39,6 @@ export default defineConfig({
         },
         { label: 'Wydania', items: ['wydania/ci-merge-i-release'] },
         { label: 'Repozytorium', items: ['repozytorium/konfiguracja-github'] },
-        {
-          label: 'Więcej',
-          items: [
-            { label: 'Hub', link: 'https://hub.aisports.pl' },
-            {
-              label: 'Organizacja na GitHubie',
-              link: 'https://github.com/Athletic-Intelligence-AGH',
-            },
-          ],
-        },
       ],
       customCss: [
         '@fontsource/lexend/400.css',

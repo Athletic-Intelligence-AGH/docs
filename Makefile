@@ -8,7 +8,7 @@ DEV_COMPOSE := docker compose -f deploy/compose.dev.yaml
 
 help:
 	@printf '%s\n' \
-	  'Athletic Intelligence Docs' \
+	  'AGH Athletic Intelligence Docs' \
 	  '  help         Show available commands' \
 	  '  install      Install dependencies (npm ci)' \
 	  '  dev          Run the dev server on http://localhost:4321 (without Docker)' \

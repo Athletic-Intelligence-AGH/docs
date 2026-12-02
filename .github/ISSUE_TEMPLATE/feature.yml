@@ -1,7 +1,7 @@
 name: Funkcjonalność
 description: Nowa strona, sekcja lub funkcja dokumentacji
 title: 'feat: '
-labels: ['feature']
+labels: ['type: feature']
 body:
   - type: textarea
     id: context
