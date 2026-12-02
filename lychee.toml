@@ -1,0 +1,5 @@
+# Konfiguracja sprawdzania linków (job "Check internal links"; lychee czyta ten plik z katalogu głównego).
+exclude = [
+  # Starlight na stronie 404 linkuje do /404 i /en/404 (przełącznik języka), a istnieje tylko 404.html.
+  '/404$',
+]
