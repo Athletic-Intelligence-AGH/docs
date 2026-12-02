@@ -5,6 +5,13 @@ on:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
       - 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
+  # Ręcznie: ponowne zbudowanie i wdrożenie istniejącego taga (np. gdy push taga nie uruchomił workflow).
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Istniejący tag, np. v0.1.0'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -28,7 +35,7 @@ jobs:
         id: meta
         shell: bash
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
 
@@ -58,6 +65,7 @@ jobs:
       - name: Checkout release
         uses: actions/checkout@v4
         with:
+          ref: ${{ needs.validate.outputs.version }}
           # Pełna historia: Starlight liczy z niej "ostatnią aktualizację".
           fetch-depth: 0
           persist-credentials: false
@@ -104,6 +112,7 @@ jobs:
       - name: Checkout release
         uses: actions/checkout@v4
         with:
+          ref: ${{ needs.validate.outputs.version }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -148,8 +157,58 @@ jobs:
               echo "- ghcr.io/athletic-intelligence-agh/docs:$VERSION"
               echo "- ghcr.io/athletic-intelligence-agh/docs:sha-$GITHUB_SHA"
               echo
-              echo "Wdrożenie na VPS: deploy-docs $VERSION (patrz deploy/README.md)."
+              echo "Wdrożenie na VPS: job Deploy (deploy-docs $VERSION, patrz deploy/README.md)."
             fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy ${{ needs.validate.outputs.version }}
+    # Tylko stabilne wydania; -rc to dry-run bez obrazu.
+    if: needs.validate.outputs.prerelease == 'false'
+    needs: [validate, image]
+    runs-on: ubuntu-latest
+
+    environment:
+      name: production
+      url: https://docs.aisports.pl
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Deploy Docs to VPS
+        uses: appleboy/ssh-action@v1
+        env:
+          DOCS_VERSION: ${{ needs.validate.outputs.version }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_HOST_FINGERPRINT }}
+          port: 22
+          envs: DOCS_VERSION
+          script: |
+            set -e
+            sudo -n /usr/local/sbin/deploy-docs "$DOCS_VERSION"
+
+      - name: Verify public endpoint
+        run: |
+          curl --fail --silent --show-error \
+            --retry 10 \
+            --retry-delay 3 \
+            --retry-all-errors \
+            https://docs.aisports.pl/ \
+            --output /dev/null
+
+      - name: Deployment summary
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          {
+            echo "## Docs deployed"
+            echo "Version: $VERSION"
+            echo "Commit: $GITHUB_SHA"
+            echo "URL: https://docs.aisports.pl"
           } >> "$GITHUB_STEP_SUMMARY"
 
   release:
