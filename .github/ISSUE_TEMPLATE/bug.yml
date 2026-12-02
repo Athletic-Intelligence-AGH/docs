@@ -1,7 +1,7 @@
 name: Błąd
 description: Coś nie działa lub treść jest nieprawidłowa
 title: 'fix: '
-labels: ['bug']
+labels: ['type: bug']
 body:
   - type: textarea
     id: description
@@ -22,7 +22,8 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: Oczekiwane zachowanie
+      label: Oczekiwane i faktyczne zachowanie
+      description: Co powinno się stać, a co się dzieje.
     validations:
       required: true
   - type: input
@@ -30,6 +31,11 @@ body:
     attributes:
       label: Środowisko
       description: Przeglądarka, system, wersja (tag) lub środowisko lokalne.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logi lub zrzut ekranu
+      description: Wklej logi albo dołącz zrzut ekranu.
   - type: textarea
     id: acceptance
     attributes:

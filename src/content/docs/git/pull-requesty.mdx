@@ -21,9 +21,17 @@ Otwórz draft PR, gdy tylko masz działający szkic. Feedback na wczesnym etapie
 - **Reviewerzy:** minimum 1 zatwierdzający. Przy zmianach wrażliwych (bezpieczeństwo, migracje danych, publiczne API) 2 osoby albo właściciel kodu z `CODEOWNERS`.
 - **Zrzuty ekranu lub nagranie** dla każdej zmiany w UI (przed i po).
 
+## Zanim otworzysz PR
+
+- [ ] Jest issue i jest podlinkowany
+- [ ] Branch ma właściwy format nazwy i jest zrebase'owany na `main`
+- [ ] Lokalnie przechodzą lint, build i testy
+- [ ] Przejrzałem/am swój diff jak cudzy PR
+- [ ] Opis mówi co, dlaczego i jak sprawdzić
+
 ## Szablon opisu PR
 
-Szablon leży w repozytorium, więc każdy nowy PR zaczyna się od tych samych pytań.
+Szablon leży w repozytorium, więc każdy nowy PR zaczyna się od tych samych pytań. W tym repozytorium dokumentacji szablon dodatkowo przypomina o `npm run lint`, `npm run check`, `npm run build`, wersji angielskiej i sidebarze.
 
 ```markdown title=".github/pull_request_template.md"
 ## Co i dlaczego
@@ -47,7 +55,7 @@ Kroki do ręcznego przetestowania lub wskazanie testów.
 
 ## Wynik review
 
-Reviewer kończy przegląd jedną z trzech decyzji.
+Szczegóły oceny opisuje strona [Code review](/git/code-review/). Reviewer kończy przegląd jedną z trzech decyzji.
 
 | Decyzja         | Kiedy                                                                    |
 | --------------- | ------------------------------------------------------------------------ |

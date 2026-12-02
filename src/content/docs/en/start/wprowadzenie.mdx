@@ -1,0 +1,91 @@
+---
+title: Developer workflow
+description: How we plan work, track issues, use Git and ship changes.
+---
+
+import { Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Why this document exists
+
+Every code change starts with an issue, goes through a short branch and a Pull Request with review, and ends with green CI and a merge into `main`.
+
+This way every team works the same way, and a new person can join a project in a single day.
+
+```sh title="Terminal"
+git switch -c feat/123-team-filter
+git commit -m "feat(matches): add team filter to match list"
+gh pr create --draft --title "feat(matches): add team filter"
+# in the PR description: Closes #123, CI starts automatically
+```
+
+## Five principles
+
+- **No change without an issue.** If a change has no issue, nobody knows it is happening or why.
+- **`main` always works.** Nobody pushes to it directly, and a merge requires green CI and a review.
+- **Small pieces.** One issue is one PR, and a PR should be readable in a dozen or so minutes.
+- **Review is a conversation, not a gate.** It is about code quality and shared knowledge in the team, not about finding someone to blame.
+- **We write down what we agree on.** Decisions end up in the issue or PR, not in private messages.
+
+## Roles
+
+| Role                   | Responsible for                                                                |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| Author                 | Taking the issue to the end: code, tests, PR description, responding to review |
+| Reviewer               | A substantive review of the PR within 1 business day                           |
+| Maintainer / tech lead | Repo configuration, resolving technical disputes, releases                     |
+| Coordinator / PO       | Priorities, sprint scope, acceptance of issue criteria                         |
+
+In a small team one person can play several roles, but **the author is not the only reviewer of their own PR**.
+
+**Language.** By default: issues, PR descriptions and comments are in Polish; code, branch names, commits and technical documentation in the repo are in English. If the team prefers otherwise, change this rule, as long as there is a single choice per repo.
+
+## How it works
+
+<Steps>
+
+1. **Issue**
+
+   Every change starts with an issue with acceptance criteria.
+
+2. **Branch**
+
+   A short branch with the issue number, e.g. `feat/123-description`.
+
+3. **Pull request**
+
+   A draft opened early, description with `Closes #123`.
+
+4. **Review**
+
+   At least one approval, first response within 1 business day.
+
+5. **Merge**
+
+   Squash and merge on green CI. The issue closes itself.
+
+</Steps>
+
+## Start here
+
+<CardGrid>
+  <LinkCard
+    title="Creating issues"
+    description="Templates, labels and acceptance criteria."
+    href="/en/issues/tworzenie-issues/"
+  />
+  <LinkCard
+    title="Branches and commits"
+    description="Branch naming and Conventional Commits."
+    href="/en/git/branche-i-commity/"
+  />
+  <LinkCard
+    title="Pull requests"
+    description="Rules, description template and author checklist."
+    href="/en/git/pull-requesty/"
+  />
+  <LinkCard
+    title="GitHub configuration"
+    description="Branch protection, CODEOWNERS and automations."
+    href="/en/repozytorium/konfiguracja-github/"
+  />
+</CardGrid>

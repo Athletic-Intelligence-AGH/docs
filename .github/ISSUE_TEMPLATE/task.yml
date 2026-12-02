@@ -1,7 +1,7 @@
 name: Zadanie
 description: Techniczne lub organizacyjne zadanie (porządki, konfiguracja, CI)
 title: 'chore: '
-labels: ['task']
+labels: ['type: chore']
 body:
   - type: textarea
     id: description
@@ -11,9 +11,15 @@ body:
     validations:
       required: true
   - type: textarea
+    id: scope
+    attributes:
+      label: Zakres
+      description: Co wchodzi w zakres, a co jawnie nie.
+  - type: textarea
     id: acceptance
     attributes:
       label: Kryteria akceptacji
+      description: Lista sprawdzalnych punktów.
       placeholder: |
         - [ ] ...
         - [ ] ...

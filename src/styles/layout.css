@@ -66,19 +66,15 @@ select:focus-visible,
 
 .mark {
   display: block;
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
   color: var(--ink);
 }
 .mark svg {
   display: block;
-  width: 28px;
-  height: 28px;
-}
-/* Placeholder logo ma stały kolor liter; dopasuj go do motywu. */
-.mark svg text {
-  fill: var(--surface-0);
+  width: 32px;
+  height: 32px;
 }
 .bt {
   font-size: 14px;
@@ -124,6 +120,14 @@ select:focus-visible,
   gap: 8px;
   padding: 0 24px;
   border-left: 1px solid var(--border);
+}
+@media (min-width: 72em) {
+  /* Ta sama szerokość co kolumna „Na tej stronie”, żeby linie pionowe były równo pod sobą */
+  .hdr-actions {
+    flex: 0 0 var(--toc-width);
+    box-sizing: border-box;
+    justify-content: flex-end;
+  }
 }
 
 /* Wyszukiwarka Starlight (Pagefind) w roli komórki nagłówka */
@@ -241,8 +245,71 @@ site-search dialog::backdrop {
     display: none;
   }
 }
+/* Animacja szuflady: Popover API + @starting-style + allow-discrete (bez przełączania display). */
+:root {
+  --drawer-duration: 260ms;
+  --drawer-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
 .sidebar-pane::backdrop {
   background: var(--scrim);
+}
+/* Blokada przewijania tła, gdy szuflada jest otwarta. */
+html:has(#starlight__sidebar:popover-open) {
+  overflow: hidden;
+}
+@media (max-width: 56.1875em) {
+  .sidebar-pane {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform var(--drawer-duration) var(--drawer-ease),
+      opacity var(--drawer-duration) var(--drawer-ease),
+      visibility var(--drawer-duration) step-end,
+      display var(--drawer-duration) allow-discrete,
+      overlay var(--drawer-duration) allow-discrete;
+  }
+  .sidebar-pane:popover-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-property: transform, opacity, visibility, display, overlay;
+    transition-timing-function:
+      var(--drawer-ease), var(--drawer-ease), step-start, step-start, step-start;
+  }
+  @starting-style {
+    .sidebar-pane:popover-open {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-100%);
+    }
+  }
+  .sidebar-pane::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--drawer-duration) var(--drawer-ease),
+      display var(--drawer-duration) allow-discrete,
+      overlay var(--drawer-duration) allow-discrete;
+  }
+  .sidebar-pane:popover-open::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .sidebar-pane:popover-open::backdrop {
+      opacity: 0;
+    }
+  }
+}
+/* Brak przejść przy zmianie rozmiaru okna (klasa ustawiana skryptem w MobileMenuToggle). */
+html[data-drawer-resizing] .sidebar-pane,
+html[data-drawer-resizing] .sidebar-pane::backdrop {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-pane,
+  .sidebar-pane::backdrop {
+    transition: none !important;
+  }
 }
 
 .drawer-head,
@@ -479,18 +546,18 @@ h1#_top {
   background: var(--surface-2);
   font-size: 0.875em;
 }
-.sl-markdown-content ul:not(:where(.not-content *)) {
+.sl-markdown-content ul:not(:where(.not-content *, .contains-task-list)) {
   list-style: none;
   padding-inline-start: 0;
 }
-.sl-markdown-content ul:not(:where(.not-content *)) > li {
+.sl-markdown-content ul:not(:where(.not-content *, .contains-task-list)) > li {
   position: relative;
   padding-inline-start: 26px;
 }
-.sl-markdown-content ul:not(:where(.not-content *)) > li + li {
+.sl-markdown-content ul:not(:where(.not-content *, .contains-task-list)) > li + li {
   margin-top: 14px;
 }
-.sl-markdown-content ul:not(:where(.not-content *)) > li::before {
+.sl-markdown-content ul:not(:where(.not-content *, .contains-task-list)) > li::before {
   content: '';
   position: absolute;
   left: 2px;
@@ -605,8 +672,7 @@ main footer > .meta a {
   .hdr-actions {
     padding: 0 12px;
   }
-  .hdr-actions .lang,
-  .hdr-actions > .pill {
+  .hdr-actions .lang {
     display: none;
   }
 
@@ -683,9 +749,6 @@ main footer > .meta a {
     padding: 12px 16px;
     border-top: 1px solid var(--border);
     background: var(--surface-0);
-  }
-  .drawer-foot .lang {
-    gap: 8px;
   }
   .drawer-foot .pill {
     min-height: 44px;
