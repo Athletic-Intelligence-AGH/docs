@@ -538,18 +538,18 @@ h1#_top {
   background: var(--surface-2);
   font-size: 0.875em;
 }
-.sl-markdown-content ul:not(:where(.not-content *)) {
+.sl-markdown-content ul:not(:where(.not-content *, .contains-task-list)) {
   list-style: none;
   padding-inline-start: 0;
 }
-.sl-markdown-content ul:not(:where(.not-content *)) > li {
+.sl-markdown-content ul:not(:where(.not-content *, .contains-task-list)) > li {
   position: relative;
   padding-inline-start: 26px;
 }
-.sl-markdown-content ul:not(:where(.not-content *)) > li + li {
+.sl-markdown-content ul:not(:where(.not-content *, .contains-task-list)) > li + li {
   margin-top: 14px;
 }
-.sl-markdown-content ul:not(:where(.not-content *)) > li::before {
+.sl-markdown-content ul:not(:where(.not-content *, .contains-task-list)) > li::before {
   content: '';
   position: absolute;
   left: 2px;
