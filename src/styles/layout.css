@@ -121,6 +121,14 @@ select:focus-visible,
   padding: 0 24px;
   border-left: 1px solid var(--border);
 }
+@media (min-width: 72em) {
+  /* Ta sama szerokość co kolumna „Na tej stronie”, żeby linie pionowe były równo pod sobą */
+  .hdr-actions {
+    flex: 0 0 var(--toc-width);
+    box-sizing: border-box;
+    justify-content: flex-end;
+  }
+}
 
 /* Wyszukiwarka Starlight (Pagefind) w roli komórki nagłówka */
 site-search button[data-open-modal] {
