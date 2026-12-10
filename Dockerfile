@@ -12,7 +12,7 @@ COPY . .
 RUN npm run build
 
 # Jak w athletic-hub: obraz to tylko nośnik plików statycznych, serwuje je centralny Caddy.
-FROM alpine:3.22
+FROM alpine:3.25
 
 COPY --from=build /app/dist /site
 
